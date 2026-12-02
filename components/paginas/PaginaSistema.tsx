@@ -9,7 +9,7 @@ const TOPICOS = [
   ["escn/balanco", "Dados do ESP32 (JSON, publicado periodicamente)"],
   ["escn/status", "online ou offline (última vontade do MQTT)"],
   ["escn/cmd/modo", "AUTO ou MANUAL"],
-  ["escn/cmd/fonte", "K1, K2 ou K3"],
+  ["escn/cmd/fonte", "K1 (PV), K2 (eólica), K3 (bateria) ou K4 (EDM)"],
   ["escn/cmd/carga", "Potência da carga, em W"],
 ];
 

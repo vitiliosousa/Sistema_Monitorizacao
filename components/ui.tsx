@@ -1,25 +1,34 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import type { Fonte } from "@/lib/types";
 
 export const COR = {
-  ren: "#059669",
-  bat: "#2563eb",
-  edm: "#d97706",
+  pv: "#eda100",
+  eol: "#2a78d6",
+  bat: "#008300",
+  edm: "#e34948",
   carga: "#475569",
 } as const;
+
+export const COR_FONTE: Record<Fonte, string> = { 1: COR.pv, 2: COR.eol, 3: COR.bat, 4: COR.edm };
+
+/** Cor do texto sobre um fundo da cor da fonte (o amarelo da PV pede texto escuro). */
+export const COR_SOBRE_FONTE: Record<Fonte, string> = { 1: "#0f172a", 2: "#fff", 3: "#fff", 4: "#fff" };
 
 export function Cartao({
   titulo,
   accao,
   children,
   className = "",
+  estilo,
 }: {
   titulo?: string;
   accao?: ReactNode;
   children: ReactNode;
   className?: string;
+  estilo?: CSSProperties;
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+    <section style={estilo} className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
       {(titulo || accao) && (
         <header className="mb-3 flex items-center justify-between gap-2">
           {titulo && <h2 className="text-sm font-semibold text-slate-800">{titulo}</h2>}

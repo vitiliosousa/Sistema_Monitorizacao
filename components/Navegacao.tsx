@@ -36,7 +36,7 @@ export function Navegacao() {
           </span>
           <div className="leading-tight">
             <div className="text-sm font-semibold text-slate-900">Sistema híbrido de energia</div>
-            <div className="text-[11px] text-slate-500">Renováveis · Bateria · EDM</div>
+            <div className="text-[11px] text-slate-500">Solar PV · Eólica · EDM · Bateria</div>
           </div>
         </div>
 

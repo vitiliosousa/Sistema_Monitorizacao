@@ -13,7 +13,16 @@ import {
   YAxis,
 } from "recharts";
 import { hora, num } from "@/lib/format";
-import { JANELA_GRAFICO_MS, RELE_FONTE, SOC_MINIMO, SOC_RETOMA, type Balanco } from "@/lib/types";
+import {
+  FONTES,
+  JANELA_GRAFICO_MS,
+  NOMES_FONTE,
+  RELE_FONTE,
+  SOC_MINIMO,
+  SOC_RETOMA,
+  type Balanco,
+  type Fonte,
+} from "@/lib/types";
 import { Cartao, COR } from "./ui";
 
 const EIXO = { fontSize: 11, fill: "#64748b" } as const;
@@ -61,8 +70,10 @@ export function Graficos({ historico }: { historico: Balanco[] }) {
                   labelFormatter={(v) => hora(Number(v))}
                   formatter={(v, nome) => [`${num(Number(v), 1)} W`, nome]}
                 />
-                <Line name="Geração" dataKey="p_ren" stroke={COR.ren} dot={false} strokeWidth={2} isAnimationActive={false} />
+                <Line name="Solar PV" dataKey="p_pv" stroke={COR.pv} dot={false} strokeWidth={2} isAnimationActive={false} />
+                <Line name="Eólica" dataKey="p_eol" stroke={COR.eol} dot={false} strokeWidth={2} isAnimationActive={false} />
                 <Line name="Bateria" dataKey="p_bat" stroke={COR.bat} dot={false} strokeWidth={2} isAnimationActive={false} />
+                <Line name="EDM" dataKey="p_edm" type="stepAfter" stroke={COR.edm} dot={false} strokeWidth={2} isAnimationActive={false} />
                 <Line name="Carga" dataKey="p_carga" stroke={COR.carga} dot={false} strokeWidth={2} strokeDasharray="5 4" isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -70,9 +81,11 @@ export function Graficos({ historico }: { historico: Balanco[] }) {
         </div>
         <Legenda
           itens={[
-            ["Geração", COR.ren],
+            ["Solar PV", COR.pv],
+            ["Eólica", COR.eol],
             ["Bateria (+ carrega, − descarrega)", COR.bat],
-            ["Carga (estimada)", COR.carga],
+            ["EDM (estimada)", COR.edm],
+            ["Carga (estimada, tracejado)", COR.carga],
           ]}
         />
       </Cartao>
@@ -88,20 +101,23 @@ export function Graficos({ historico }: { historico: Balanco[] }) {
                 <XAxis {...eixo} />
                 <YAxis
                   tick={EIXO}
-                  domain={[0.5, 3.5]}
-                  ticks={[1, 2, 3]}
-                  tickFormatter={(v: number) => RELE_FONTE[v as 1 | 2 | 3]}
-                  width={56}
+                  domain={[0.5, 4.5]}
+                  ticks={[...FONTES]}
+                  tickFormatter={(v: number) => NOMES_FONTE[v as Fonte].replace(" (rede)", "")}
+                  width={72}
                 />
                 <Tooltip
                   labelFormatter={(v) => hora(Number(v))}
-                  formatter={(v) => [RELE_FONTE[Number(v) as 1 | 2 | 3], "Relé"]}
+                  formatter={(v) => {
+                    const f = Number(v) as Fonte;
+                    return [`${RELE_FONTE[f]} · ${NOMES_FONTE[f]}`, "Fonte"];
+                  }}
                 />
                 <Area
                   dataKey="fonte"
                   type="stepAfter"
-                  stroke="#7c3aed"
-                  fill="#7c3aed"
+                  stroke={COR.carga}
+                  fill={COR.carga}
                   fillOpacity={0.15}
                   strokeWidth={2}
                   isAnimationActive={false}

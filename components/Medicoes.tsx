@@ -1,9 +1,17 @@
-import { estadoBateria, razaoDaFonte } from "@/lib/derivados";
-import { energia, num } from "@/lib/format";
-import { NOMES_FONTE, RELE_FONTE, SOC_MINIMO, SOC_RETOMA, type Balanco } from "@/lib/types";
-import { Cartao, COR, Origem, Valor } from "./ui";
-
-const COR_FONTE = { 1: COR.ren, 2: COR.bat, 3: COR.edm } as const;
+import { autonomiaHoras, estadoBateria, razaoDaFonte } from "@/lib/derivados";
+import { duracao, energia, num } from "@/lib/format";
+import {
+  AUTONOMIA_REFERENCIA_H,
+  CAPACIDADE_BAT_AH,
+  NOMES_FONTE,
+  NOMES_PERIODO,
+  RELE_FONTE,
+  SOC_MINIMO,
+  SOC_RETOMA,
+  TENSAO_NOMINAL_BAT,
+  type Balanco,
+} from "@/lib/types";
+import { Cartao, COR, COR_FONTE, COR_SOBRE_FONTE, Origem, Valor } from "./ui";
 
 export function FonteActiva({ dados }: { dados: Balanco | null }) {
   return (
@@ -11,15 +19,15 @@ export function FonteActiva({ dados }: { dados: Balanco | null }) {
       {dados ? (
         <div className="flex items-start gap-4">
           <div
-            className="flex size-14 shrink-0 items-center justify-center rounded-xl text-xl font-bold text-white"
-            style={{ background: COR_FONTE[dados.fonte] }}
+            className="flex size-14 shrink-0 items-center justify-center rounded-xl text-xl font-bold"
+            style={{ background: COR_FONTE[dados.fonte], color: COR_SOBRE_FONTE[dados.fonte] }}
           >
             {RELE_FONTE[dados.fonte]}
           </div>
           <div className="min-w-0">
             <div className="text-lg font-semibold text-slate-900">{NOMES_FONTE[dados.fonte]}</div>
             <div className="text-xs text-slate-500">
-              Relé {RELE_FONTE[dados.fonte]} fechado · modo{" "}
+              Relé {RELE_FONTE[dados.fonte]} fechado · {NOMES_PERIODO[dados.periodo].toLowerCase()} · modo{" "}
               <strong className="text-slate-700">
                 {dados.modo === "AUTO" ? "automático" : "manual"}
               </strong>
@@ -34,20 +42,13 @@ export function FonteActiva({ dados }: { dados: Balanco | null }) {
   );
 }
 
-export function Medicoes({ dados }: { dados: Balanco | null }) {
+export function BateriaECarga({ dados }: { dados: Balanco | null }) {
   const d = dados;
   const dash = "—";
+  const restante = d && d.ok_bat ? autonomiaHoras(d.soc, d.p_carga) : null;
+  const cheia = d ? autonomiaHoras(100, d.p_carga) : null;
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <Cartao titulo="Geração renovável">
-        <div className="grid grid-cols-3 gap-3">
-          <Valor rotulo="Tensão" valor={d ? num(d.v_ren, 2) : dash} unidade="V" origem="medida" />
-          <Valor rotulo="Corrente" valor={d ? num(d.i_ren, 2) : dash} unidade="A" origem="medida" />
-          <Valor rotulo="Potência" valor={d ? num(d.p_ren, 1) : dash} unidade="W" origem="medida" />
-        </div>
-        {d && !d.ok_ren && <p className="mt-2 text-xs text-amber-700">Sensor sem leitura</p>}
-      </Cartao>
-
+    <div className="grid gap-4 md:grid-cols-2">
       <Cartao titulo="Bateria">
         <div className="grid grid-cols-3 gap-3">
           <Valor rotulo="Tensão" valor={d ? num(d.v_bat, 2) : dash} unidade="V" origem="medida" />
@@ -91,6 +92,20 @@ export function Medicoes({ dados }: { dados: Balanco | null }) {
             {d ? num(d.soc, 0) : dash}
             <span className="ml-1 text-sm font-normal text-slate-500">%</span>
           </div>
+        </div>
+        <div className="mt-3 border-t border-slate-100 pt-3">
+          <Valor
+            rotulo={`Autonomia restante (até ${SOC_MINIMO} %)`}
+            valor={restante === null ? dash : duracao(restante)}
+            origem="estimada"
+          />
+          {cheia !== null && (
+            <p className={`mt-1 text-xs ${cheia < AUTONOMIA_REFERENCIA_H ? "text-amber-700" : "text-slate-500"}`}>
+              Com a bateria cheia: {duracao(cheia)} com a carga actual (
+              {cheia < AUTONOMIA_REFERENCIA_H ? "abaixo" : "cumpre"} a referência de {AUTONOMIA_REFERENCIA_H} h).
+              Bateria de {CAPACIDADE_BAT_AH} Ah / {TENSAO_NOMINAL_BAT} V.
+            </p>
+          )}
         </div>
       </Cartao>
 

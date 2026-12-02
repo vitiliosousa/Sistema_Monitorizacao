@@ -1,40 +1,40 @@
 import { num } from "@/lib/format";
-import type { Balanco, Fonte } from "@/lib/types";
-import { COR } from "./ui";
+import { FONTES, NOMES_FONTE, RELE_FONTE, type Balanco, type Fonte } from "@/lib/types";
+import { COR, COR_FONTE, COR_SOBRE_FONTE } from "./ui";
 
-const FONTES: { fonte: Fonte; nome: string; rele: string; y: number; cor: string }[] = [
-  { fonte: 1, nome: "Renováveis", rele: "K1", y: 20, cor: COR.ren },
-  { fonte: 2, nome: "Bateria", rele: "K2", y: 110, cor: COR.bat },
-  { fonte: 3, nome: "EDM", rele: "K3", y: 200, cor: COR.edm },
-];
-
-const caminhoDe = (y: number) => `M160,${y + 35} H240 M300,${y + 35} H400 V145 H470`;
+const yDe = (f: Fonte) => 20 + (f - 1) * 90;
+const caminhoDe = (y: number) => `M160,${y + 35} H240 M300,${y + 35} H400 V190 H470`;
 
 export function EsquemaFluxo({ dados }: { dados: Balanco | null }) {
   const activa = dados?.fonte;
   const potencia = (f: Fonte) => {
     if (!dados) return "";
-    if (f === 1) return `${num(dados.p_ren, 1)} W`;
-    if (f === 2) return `${num(dados.p_bat, 1)} W`;
-    return "rede";
+    if (f === 1) return `${num(dados.p_pv, 1)} W`;
+    if (f === 2) return `${num(dados.p_eol, 1)} W`;
+    if (f === 3) return `${num(dados.p_bat, 1)} W`;
+    return `${num(dados.p_edm, 1)} W`;
   };
 
   return (
     <svg
-      viewBox="0 0 660 290"
+      viewBox="0 0 660 380"
       role="img"
       aria-label={
         activa ? `Fonte activa: relé K${activa} a alimentar a carga` : "Esquema de fluxo de energia"
       }
       className="h-auto w-full"
     >
-      {FONTES.map(({ fonte, y }) => (
-        <path key={fonte} d={caminhoDe(y)} fill="none" stroke="#cbd5e1" strokeWidth={3} strokeLinejoin="round" />
+      {FONTES.map((f) => (
+        <path key={f} d={caminhoDe(yDe(f))} fill="none" stroke="#cbd5e1" strokeWidth={3} strokeLinejoin="round" />
       ))}
-      {FONTES.filter((f) => f.fonte === activa).map(({ fonte, y, cor }) => (
-        <path key={fonte} d={caminhoDe(y)} fill="none" stroke={cor} strokeWidth={4} strokeLinejoin="round" className="fluxo" />
-      ))}
-      {FONTES.map(({ fonte, nome, rele, y, cor }) => {
+      {activa && (
+        <path d={caminhoDe(yDe(activa))} fill="none" stroke={COR_FONTE[activa]} strokeWidth={4} strokeLinejoin="round" className="fluxo" />
+      )}
+      {FONTES.map((fonte) => {
+        const nome = NOMES_FONTE[fonte];
+        const rele = RELE_FONTE[fonte];
+        const cor = COR_FONTE[fonte];
+        const y = yDe(fonte);
         const on = activa === fonte;
         const cy = y + 35;
         return (
@@ -71,24 +71,24 @@ export function EsquemaFluxo({ dados }: { dados: Balanco | null }) {
               textAnchor="middle"
               fontSize={14}
               fontWeight={700}
-              fill={on ? "#fff" : "#64748b"}
+              fill={on ? COR_SOBRE_FONTE[fonte] : "#64748b"}
             >
               {rele}
             </text>
-            <text x={270} y={cy - 24} textAnchor="middle" fontSize={11} fill={on ? cor : "#94a3b8"}>
+            <text x={270} y={cy - 24} textAnchor="middle" fontSize={11} fill={on ? "#0f172a" : "#94a3b8"}>
               {on ? "fechado" : "aberto"}
             </text>
           </g>
         );
       })}
-      <rect x={470} y={95} width={170} height={100} rx={12} fill="#fff" stroke={COR.carga} strokeWidth={2} />
-      <text x={555} y={130} textAnchor="middle" fontSize={16} fontWeight={600} fill="#0f172a">
+      <rect x={470} y={140} width={170} height={100} rx={12} fill="#fff" stroke={COR.carga} strokeWidth={2} />
+      <text x={555} y={175} textAnchor="middle" fontSize={16} fontWeight={600} fill="#0f172a">
         Carga
       </text>
-      <text x={555} y={156} textAnchor="middle" fontSize={20} fontWeight={600} fill="#0f172a">
+      <text x={555} y={201} textAnchor="middle" fontSize={20} fontWeight={600} fill="#0f172a">
         {dados ? `${num(dados.p_carga, 0)} W` : "—"}
       </text>
-      <text x={555} y={178} textAnchor="middle" fontSize={11} fill="#64748b">
+      <text x={555} y={223} textAnchor="middle" fontSize={11} fill="#64748b">
         ○ estimada
       </text>
     </svg>

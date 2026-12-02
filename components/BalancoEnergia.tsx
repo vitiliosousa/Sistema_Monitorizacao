@@ -8,7 +8,8 @@ export function BalancoEnergia({ dados }: { dados: Balanco | null }) {
   const total = d?.e_carga ?? 0;
   const partes = d
     ? [
-        { nome: "Renováveis", wh: d.e_ren_util, cor: COR.ren },
+        { nome: "Solar PV", wh: d.e_pv_util, cor: COR.pv },
+        { nome: "Eólica", wh: d.e_eol_util, cor: COR.eol },
         { nome: "Bateria", wh: d.e_bat_forn, cor: COR.bat },
         { nome: "EDM", wh: d.e_edm, cor: COR.edm },
       ]
@@ -16,8 +17,9 @@ export function BalancoEnergia({ dados }: { dados: Balanco | null }) {
 
   return (
     <Cartao titulo="Balanço de energia">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Valor rotulo="Gerada (renováveis)" valor={d ? energia(d.e_ren_ger) : dash} origem="medida" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <Valor rotulo="Gerada pela PV" valor={d ? energia(d.e_pv_ger) : dash} origem="medida" />
+        <Valor rotulo="Gerada pela eólica" valor={d ? energia(d.e_eol_ger) : dash} origem="medida" />
         <Valor rotulo="Entregue à carga" valor={d ? energia(d.e_carga) : dash} origem="estimada" />
         <Valor rotulo="Fracção renovável directa" valor={d ? num(d.fr_directa, 1) : dash} unidade="%" origem="estimada" />
         <Valor rotulo="Fracção renovável total" valor={d ? num(d.fr_total, 1) : dash} unidade="%" origem="estimada" />
@@ -32,7 +34,7 @@ export function BalancoEnergia({ dados }: { dados: Balanco | null }) {
             ) : null,
           )}
         </div>
-        <ul className="mt-2 grid grid-cols-3 gap-2 text-xs text-slate-600">
+        <ul className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4">
           {partes.map((p) => (
             <li key={p.nome} className="flex items-center gap-1.5">
               <span className="size-2 rounded-full" style={{ background: p.cor }} />

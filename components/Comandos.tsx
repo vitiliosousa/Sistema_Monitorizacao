@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { descreverComando } from "@/lib/derivados";
 import type { ComandoEnviado } from "@/lib/useMonitor";
-import { NOMES_FONTE, RELE_FONTE, type Balanco, type Comando, type Fonte } from "@/lib/types";
+import { FONTES, NOMES_FONTE, RELE_FONTE, type Balanco, type Comando } from "@/lib/types";
 import { Cartao } from "./ui";
 
 const botao =
@@ -52,7 +52,7 @@ export function Comandos({
             Fonte {manual ? "" : "(só em modo manual)"}
           </div>
           <div className="flex flex-wrap gap-2">
-            {([1, 2, 3] as Fonte[]).map((f) => (
+            {FONTES.map((f) => (
               <button
                 key={f}
                 disabled={desligado || !manual}

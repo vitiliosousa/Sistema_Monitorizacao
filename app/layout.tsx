@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Monitorização do sistema híbrido de energia",
-  description: "Painel de monitorização das renováveis, bateria e EDM",
+  description: "Painel de monitorização da solar PV, eólica, EDM e bateria",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
